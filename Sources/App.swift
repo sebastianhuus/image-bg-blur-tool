@@ -30,6 +30,9 @@ final class Model: ObservableObject {
     @Published private(set) var fileName: String?
     @Published var errorMessage: String?
     @Published private(set) var isSaving = false
+    /// True for a moment after the image lands on the clipboard; drives the green "Copied" overlay.
+    @Published private(set) var showCopied = false
+    private var copiedToken = 0
 
     private var original: CIImage?          // full resolution
     private var previewSource: CIImage?     // downscaled for fast preview
@@ -90,7 +93,19 @@ final class Model: ObservableObject {
                 pasteboard.clearContents()
                 pasteboard.setData(png, forType: .png)
                 if let tiff { pasteboard.setData(tiff, forType: .tiff) }
+                self?.flashCopied()
             }
+        }
+    }
+
+    private func flashCopied() {
+        copiedToken += 1
+        let mine = copiedToken
+        withAnimation(.easeOut(duration: 0.15)) { showCopied = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            // A newer copy restarts the timer; only the latest one may hide the overlay.
+            guard let self, self.copiedToken == mine else { return }
+            withAnimation(.easeIn(duration: 0.35)) { self.showCopied = false }
         }
     }
 
@@ -171,6 +186,7 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay { copiedOverlay }
         .contentShape(Rectangle())
         .onTapGesture { if !model.hasImage { model.chooseFile() } }
         .dropDestination(for: URL.self) { urls, _ in
@@ -178,6 +194,28 @@ struct ContentView: View {
             model.load(url)
             return true
         } isTargeted: { isTargeted = $0 }
+    }
+
+    /// Green wash + outline over the whole drop area, with a "Copied" badge in the middle.
+    private var copiedOverlay: some View {
+        let green = Color.green   // shared by the outline and the pill text so they always match
+        return ZStack {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(green.opacity(0.18))
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(green, lineWidth: 3)
+            // Opaque (not a translucent material) so the green wash and the image behind can't
+            // tint it.
+            Label("Copied", systemImage: "checkmark.circle.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(green)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(.white))
+                .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
+        }
+        .opacity(model.showCopied ? 1 : 0)
+        .allowsHitTesting(false)
     }
 
     private var controls: some View {

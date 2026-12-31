@@ -17,6 +17,7 @@ Social-media "background" images (see the CA.gov / UK Government reference posts
 - [x] The preview matches the exported file: same blur and grain look at any source resolution
 - [ ] "Save…" writes the full-resolution processed image as PNG or JPEG, with the same pixel dimensions as the source and orientation respected
 - [ ] Pressing Command+C while the window is focused (Edit → Copy Image) copies the full-resolution processed image to the clipboard, so it pastes into other apps; it is disabled when no image is loaded
+- [ ] After a copy, the whole drop area briefly shows a light green fill, a green outline and a centred checkmark.circle.fill "Copied" badge, then fades out; copying again restarts it
 - [x] A headless render test (`tests/run.sh`) processes a sample image and checks that blur lowers high-frequency detail, grain adds noise variance, and output size equals input size
 
 ## Non-goals
