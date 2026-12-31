@@ -8,6 +8,9 @@ Wanted to whip up my own little tool to achieve the same effect.
 
 A small native macOS app: drop an image, get a heavily blurred version with a fine film-grain texture on top — the "social media post background" look. Two sliders control blur and grain; **Save…** exports the full-resolution result as PNG or JPEG.
 
+![ui screenshot](./res/SCR-20261231-sgfp.png)
+
+
 Built with Swift, SwiftUI and Core Image, compiled with `swiftc` — no Xcode project needed (the Xcode command-line tools are enough).
 
 ```sh
